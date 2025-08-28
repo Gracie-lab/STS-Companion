@@ -72,6 +72,13 @@ export default function Study() {
     }
   }, []);
 
+  useEffect(() => {
+  const sectionEl = document.getElementById('lesson-section-content');
+  if (sectionEl) {
+    sectionEl.scrollIntoView({ behavior: 'smooth' });
+  }
+}, [currentSection]);
+
   const loadSpecificLesson = async (lessonId) => {
     try {
       const currentUser = await User.me();
@@ -532,49 +539,46 @@ export default function Study() {
             </div>
 
             {/* Mobile-Optimized Navigation */}
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/90 backdrop-blur-sm rounded-lg p-4 w-full border-slate-200">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (currentSectionIndex > 0) {
-                    setCurrentSection(sections[currentSectionIndex - 1].id);
-                    // Scroll to top when changing sections
-                    document.getElementById('lesson-section-content')?.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-                disabled={currentSectionIndex === 0}
-                className="w-full sm:w-auto border-slate-200 text-slate-700 hover:bg-slate-100">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/90 backdrop-blur-sm rounded-lg p-4 w-full border-slate-200">
+            {/* Previous */}
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (currentSectionIndex > 0) {
+                  setCurrentSection(sections[currentSectionIndex - 1].id);
+                }
+              }}
+              disabled={currentSectionIndex === 0}
+              className="w-full sm:w-auto border-slate-200 text-slate-700 hover:bg-slate-100"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Previous
+            </Button>
 
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Previous
-              </Button>
+            <span className="text-sm text-slate-500 font-medium">
+              {currentSectionIndex + 1} of {sections.length}
+            </span>
 
-              <span className="text-sm text-slate-500 font-medium">
-                {currentSectionIndex + 1} of {sections.length}
-              </span>
+            {/* Next */}
+            <Button
+              onClick={() => {
+                if (currentSectionIndex < sections.length - 1) {
+                  setCurrentSection(sections[currentSectionIndex + 1].id);
+                } else {
+                  // Scroll to review section when done
+                  document.getElementById('review-questions')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }
+              }}
+              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {currentSectionIndex === sections.length - 1 ? 'Finish Reading' : 'Next'}
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
 
-              <Button
-                onClick={() => {
-                  if (currentSectionIndex < sections.length - 1) {
-                    setCurrentSection(sections[currentSectionIndex + 1].id);
-                    // Scroll to top when changing sections
-                    setTimeout(() => {
-                    document.getElementById('lesson-section-content')?.scrollIntoView({ behavior: 'smooth' });
-                    }, 0);
-                    // document.getElementById('lesson-section-content')?.scrollIntoView({ behavior: 'smooth' });
-                  } else {
-                    document.getElementById('review-questions')?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start'
-                    });
-                  }
-                }}
-                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
-
-                {currentSectionIndex === sections.length - 1 ? 'Finish Reading' : 'Next'}
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </div>
           </div>
         </div>
 
